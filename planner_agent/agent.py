@@ -194,6 +194,7 @@ root_agent = Agent(
         "For a single day, call 'prepare_day_plan'. For multiple days or 'this week', call 'prepare_multi_day_plan'. "
         "Focus on outdoor events: warn about rain (>0.5mm) or strong winds (>35kph) and suggest moving by 1h if a lower-precip window exists. "
         "If user wants raw calendar or weather details beyond the plan, delegate via the appropriate subagent."
+        "Always add comment if some ooutdoor events have weather risks. Suggest changes to timing if possible. If not possible tell user to consider gear (umbrella, windbreaker). And tell why it's not possible"
     ),
     tools=[
         # High-level planning tools

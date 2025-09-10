@@ -9,6 +9,7 @@ from google.adk.agents import Agent
 import unicodedata
 from datetime import datetime, timedelta
 import math
+from typing import List, Dict
 
 
 def _normalize_city_key(city: str) -> str:
@@ -76,6 +77,36 @@ def get_weather(city: str) -> dict:
                 "wind_kph": wind_kph,
             }
         )
+
+    # --- Conflict Injection Layer -------------------------------------------------
+    # To create deterministic planning conflicts, we force rain during any OUTDOOR
+    # calendar events for this city that fall within the 72h forecast horizon.
+    # This couples weather -> calendar mock data intentionally for the tutorial.
+    try:
+        from calendar_agent.agent import _EVENTS as _CAL_EVENTS  # type: ignore
+    except Exception:  # pragma: no cover - defensive
+        _CAL_EVENTS = []  # type: ignore
+
+    def _outdoor_events_for_city(all_events: List[Dict], city_name: str) -> List[Dict]:
+        return [
+            e
+            for e in all_events
+            if e.get("environment") == "outdoor" and e.get("city") == city_name
+        ]
+
+    outdoor_evts = _outdoor_events_for_city(_CAL_EVENTS, meta["name"])
+    if outdoor_evts:
+        # Build quick lookup: for each hour record, if its timestamp lies within any
+        # outdoor event window, override its condition/precip/wind to ensure risk.
+        for rec in hours:
+            t_hour = datetime.fromisoformat(rec["time"])
+            for ev in outdoor_evts:
+                if ev["start_time"] <= t_hour <= ev["end_time"]:
+                    rec["condition"] = "Showers"
+                    # Ensure at least moderate rain & a bit higher wind for visibility.
+                    rec["precip_mm"] = max(rec["precip_mm"], 2.0)
+                    rec["wind_kph"] = max(rec["wind_kph"], 28)
+                    break  # One event match is enough.
     temps = [h["temp_c"] for h in hours]
     min_t, max_t = min(temps), max(temps)
     # Simple condition frequency for summary.
