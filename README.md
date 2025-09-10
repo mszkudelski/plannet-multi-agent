@@ -9,6 +9,9 @@ Minimal implementation of the tutorial "Step 1: Your First Agent - Basic Weather
 	* `get_today_events()` – list events for today
 	* `get_events_for_day(date)` – list events for a specific date (YYYY-MM-DD)
 	* `get_event_details(event_id)` – fetch a single event's details
+* Planner/orchestrator agent `planner_agent_v1` that combines calendar + weather (registered as subagents) to produce preparation plans:
+	* `prepare_day_plan(day?)` – plan for today (default) or given date
+	* `prepare_multi_day_plan(days=2)` – aggregated plan for today + next days (max 5)
 * Session + Runner wiring and an async helper (`call_agent_async`)
 * Demo conversation (`run_demo`) and CLI entry point `adk-step1-demo`
 
@@ -53,6 +56,30 @@ Example prompts you can try:
 * "List events for tomorrow"
 * "Show events on 2025-09-15"
 * After listing, copy an event id and ask: "Details for evt-2025-09-15-daily-standup"
+
+## Run Planner (Calendar + Weather) Agent
+
+Launch the orchestrator that reasons over both events and weather:
+
+```bash
+adk run planner_agent
+```
+
+Prompt ideas:
+
+* "How should I prepare for today?"
+* "Plan for the next 3 days"
+* "Give me a preparation plan for 2025-09-12"
+* "Any weather risks for outdoor events tomorrow?"
+* After a plan: "Show details for <event_id>"
+
+The planner will (via subagents):
+
+* Fetch calendar events
+* Identify outdoor events (environment == outdoor)
+* Pull weather once per city and scan the event time window
+* Flag rain (>0.5mm) and strong wind (>35 kph)
+* Suggest shifting by 1h earlier/later if that reduces precipitation
 
 ## Run Tests
 
