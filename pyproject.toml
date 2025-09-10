@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "adk-tut"
 version = "0.1.0"
-description = "Tutorial AI agent project scaffold using ADK (Agent Development Kit)"
+description = "Step 1 Weather Agent (Basic Weather Lookup) using Google ADK"
 authors = [ { name = "Your Name", email = "you@example.com" } ]
 readme = "README.md"
 requires-python = ">=3.10"
@@ -18,13 +18,12 @@ classifiers = [
 ]
 # Note: 'adk' is assumed as the Agent Development Kit package name. If different, update here.
 dependencies = [
-  "typer>=0.12.0",
-  "pydantic>=2.5.0",
-  "pydantic-settings>=2.4.0",
-  "python-dotenv>=1.0.0",
-  "httpx>=0.27.0",
-  "rich>=13.7.0",
-  "google-generativeai>=0.8.0"
+  # Core ADK (Agent Development Kit) for Agent / Runner / SessionService
+  "google-adk>=1.0.0",
+  # Underlying Gemini client used by ADK when model string points to Gemini.
+  "google-generativeai>=0.8.0",
+  # For loading a local .env file with GOOGLE_API_KEY (optional but convenient)
+  "python-dotenv>=1.0.0"
 ]
 
 [project.optional-dependencies]
@@ -38,7 +37,7 @@ dev = [
 ]
 
 [project.scripts]
-adk-agent = "adk_tut.main:app"
+adk-step1-demo = "adk_tut.step1:cli"
 
 [tool.setuptools.packages.find]
 where = ["src"]

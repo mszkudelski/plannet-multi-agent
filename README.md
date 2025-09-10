@@ -1,77 +1,55 @@
-# ADK Tutorial Agent
+# Step 1 Weather Agent (Google ADK)
 
-Scaffold for building an AI Agent using an (assumed) Agent Development Kit (ADK) in Python.
+Minimal implementation of the tutorial "Step 1: Your First Agent - Basic Weather Lookup" using the Google Agent Development Kit (ADK).
 
-## Features
+## What This Contains
 
-- Structured Python package inside `src/`
-- CLI entrypoint using Typer (`adk-agent`)
-- Environment-based configuration via `.env`
-- Sample tool + agent loop placeholder
-- Testing setup (pytest + pytest-asyncio)
-- Ruff + mypy configuration
+* A single tool `get_weather` (mock / in‑memory data for New York, London, Tokyo)
+* A single agent `weather_agent_v1` configured with that tool
+* Session + Runner wiring and an async helper (`call_agent_async`)
+* Demo conversation (`run_demo`) and CLI entry point `adk-step1-demo`
 
-## Project Layout
-
-```text
-pyproject.toml
-README.md
-src/
-  adk_tut/
-    __init__.py
-    config.py
-    tools.py
-    agent.py
-    main.py
-tests/
-  test_smoke.py
-.env.example
-```
-
-## Setup
+## Install
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+python3 -m venv .venv  # Use python3 explicitly; 'python' may point to Python 2.7 on macOS
+source .venv/bin/activate
 pip install --upgrade pip
 pip install -e .[dev]
-cp .env.example .env
 ```
 
-## Running the Agent CLI
+## Configure API Key
+
+Set your Gemini API key (required for real model responses). You can export it or place it in a `.env` file.
 
 ```bash
-adk-agent run "Hello agent"
+export GOOGLE_API_KEY=your_key_here  # shell export
+# or create a .env file in the project root containing:
+# GOOGLE_API_KEY=your_key_here
 ```
 
-## Development Tasks
+## Run Demo
+
+```bash
+adk-step1-demo  # Ensure your virtualenv (Python 3) is active
+```
+
+You should see three queries: London (success), Paris (error message), New York (success).
+
+## Run Tests
 
 ```bash
 pytest -q
-ruff check .
-mypy .
-pytest -q tests/test_gemini_live.py  # optional live Gemini test (requires key)
 ```
 
-## Configuration
+Tests cover:
+ 
+* Tool success / error output structure
+* Basic agent round‑trip (async)
 
-Use `.env` to supply secrets / API keys for Google AI Studio (Gemini):
+## Next Steps
 
-```env
-GOOGLE_API_KEY=your_google_ai_studio_key
-MODEL_NAME=gemini-1.5-flash
-```
-
-See `config.py` for loading logic.
-
-The test suite will automatically load `.env` (see `tests/conftest.py`). The live Gemini test is skipped if no `GOOGLE_API_KEY` is present.
-
-## Extending
-
-1. Add new tool functions in `tools.py` and export them.
-2. Register tools in `agent.py`.
-3. Implement actual ADK agent loop (placeholder provided).
-4. Add tests in `tests/`.
+To continue the tutorial, add multi‑model support (Step 2) or delegation agents (Step 3) in new modules (e.g. `step2.py`).
 
 ## License
 
