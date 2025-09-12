@@ -11,6 +11,9 @@ from datetime import datetime, timedelta
 import math
 from typing import List, Dict
 
+# Import separated mock city metadata
+from .mock_data import CITY_META
+
 
 def _normalize_city_key(city: str) -> str:
     """Normalize a city name to a key: lowercase, strip spaces/diacritics, alnum only."""
@@ -35,18 +38,12 @@ def get_weather(city: str) -> dict:
       - error_message
     """
     city_key = _normalize_city_key(city)
-    city_meta = {
-        "poznan": {"name": "Poznań", "base_temp": 20},
-        "warsaw": {"name": "Warszawa", "base_temp": 21.5},
-        "krakow": {"name": "Kraków", "base_temp": 22.5},
-    }
-    if city_key not in city_meta:
+    if city_key not in CITY_META:
         return {
             "status": "error",
             "error_message": f"Sorry, I don't have weather information for '{city}'.",
         }
-
-    meta = city_meta[city_key]
+    meta = CITY_META[city_key]
     start = datetime.utcnow().replace(minute=0, second=0, microsecond=0)
     hours = []
     conditions_cycle = [
